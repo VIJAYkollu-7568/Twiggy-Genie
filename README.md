@@ -2,7 +2,7 @@
 Twiggy Genie 🍽️
 AI-Powered Food Ordering Platform Using MCP
 
-> Live Demo:
+> Live Demo: https://twiggy-genie-six-chi.vercel.app/
 
 
 Twiggy Genie is an AI-powered food ordering platform that enables users to discover restaurants, explore menus, manage carts, and place orders using natural-language conversations.
@@ -535,27 +535,7 @@ npm run dev
 
 Use the scripts defined in each package's `package.json` if they differ from these examples.
 
----
 
-## 🔑 Environment Variables
-
-Example variables:
-
-```env
-PORT=5000
-
-DATABASE_URL=
-
-JWT_SECRET=
-
-GEMINI_API_KEY=
-
-VITE_API_BASE_URL=
-```
-
-Never commit actual credentials or private API keys.
-
----
 
 ## 🌐 API Endpoints
 
@@ -614,7 +594,7 @@ Report actual test results rather than estimated metrics.
 
 | Service | URL |
 |---|---|
-| Live Application | |
+| Live Application |https://twiggy-genie-six-chi.vercel.app/ |
 
 ### Deployment Checklist
 
@@ -649,7 +629,7 @@ Report actual test results rather than estimated metrics.
 
 B.Tech – Computer Science and Engineering
 
-GitHub: [Your GitHub Profile](https://github.com/YOUR_USERNAME)
+GitHub: [Your GitHub Profile](https://github.com/VIJAYkollu-7568/)
 
 ---
 
