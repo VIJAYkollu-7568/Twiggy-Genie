@@ -1,0 +1,200 @@
+// Twiggy Genie database schema.
+// Fields are grounded in the frontend mock dataset and the roadmap
+// (restaurant discovery, single-restaurant carts, order tracking with a
+// status timeline, dietary/allergen preferences, mock-only confirmation).
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum DietaryPreference {
+  VEGETARIAN
+  NON_VEGETARIAN
+  JAIN
+  EGGETARIAN
+}
+
+enum OrderStatus {
+  PLACED
+  ACCEPTED
+  PREPARING
+  OUT_FOR_DELIVERY
+  DELIVERED
+}
+
+model User {
+  id           String            @id @default(cuid())
+  name         String
+  email        String            @unique
+  passwordHash String
+  city         String
+  address      String
+  diet         DietaryPreference @default(VEGETARIAN)
+  allergens    String[]          @default([])
+  budget       String
+  createdAt    DateTime          @default(now())
+  updatedAt    DateTime          @updatedAt
+
+  cart   Cart?
+  orders Order[]
+
+  @@index([email])
+}
+
+model Restaurant {
+  id              String  @id @default(cuid())
+  slug            String  @unique
+  name            String
+  cuisine         String
+  rating          Float   @default(0)
+  reviewsCount    Int     @default(0)
+  prepTimeMin      Int
+  prepTimeMax      Int
+  deliveryEtaMin   Int
+  deliveryEtaMax   Int
+  deliveryFee     Int     @default(0)
+  priceLevel      Int     @default(1)
+  isOpen          Boolean @default(true)
+  vegAvailable    Boolean @default(true)
+  location        String
+  badge           String?
+  imageUrl        String
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  dishes Dish[]
+  carts  Cart[]
+  orders Order[]
+
+  @@index([cuisine])
+  @@index([rating])
+  @@index([isOpen])
+}
+
+model Dish {
+  id           String   @id @default(cuid())
+  restaurantId String
+  name         String
+  category     String
+  price        Int
+  rating       Float    @default(0)
+  prepMinutes  Int
+  spiceLevel   Int      @default(0)
+  isVeg        Boolean  @default(false)
+  isEgg        Boolean  @default(false)
+  isJain       Boolean @default(false)
+  allergens    String[] @default([])
+  imageUrl     String
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  restaurant Restaurant    @relation(fields: [restaurantId], references: [id])
+  cartItems  CartItem[]
+  orderItems OrderItem[]
+
+  @@unique([restaurantId, name])
+  @@index([restaurantId, category])
+}
+
+model Cart {
+  id           String     @id @default(cuid())
+  userId       String     @unique
+  restaurantId String
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+
+  user       User       @relation(fields: [userId], references: [id])
+  restaurant Restaurant @relation(fields: [restaurantId], references: [id])
+  items      CartItem[]
+
+  @@index([restaurantId])
+}
+
+model CartItem {
+  id        String @id @default(cuid())
+  cartId    String
+  dishId    String
+  quantity  Int    @default(1)
+  unitPrice Int
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  cart Cart @relation(fields: [cartId], references: [id], onDelete: Cascade)
+  dish Dish @relation(fields: [dishId], references: [id])
+
+  @@unique([cartId, dishId])
+  @@index([dishId])
+}
+
+model Order {
+  id               String      @id @default(cuid())
+  publicId         String      @unique
+  userId           String
+  restaurantId     String
+  status           OrderStatus @default(PLACED)
+  subtotal         Int
+  deliveryFee      Int
+  tax              Int
+  total            Int
+  addressSnapshot  String
+  etaText          String
+  placedAt         DateTime    @default(now())
+  createdAt        DateTime    @default(now())
+  updatedAt        DateTime    @updatedAt
+
+  user                  User                  @relation(fields: [userId], references: [id])
+  restaurant            Restaurant            @relation(fields: [restaurantId], references: [id])
+  items                 OrderItem[]
+  statusHistory        OrderStatusHistory[]
+  confirmation         OrderConfirmation?
+
+  @@index([userId, placedAt(sort: Desc)])
+  @@index([status])
+  @@index([restaurantId])
+}
+
+model OrderItem {
+  id        String @id @default(cuid())
+  orderId   String
+  dishId    String
+  name      String
+  quantity  Int
+  unitPrice Int
+  createdAt DateTime @default(now())
+
+  order Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  dish  Dish  @relation(fields: [dishId], references: [id])
+
+  @@unique([orderId, dishId])
+  @@index([dishId])
+}
+
+model OrderStatusHistory {
+  id        String      @id @default(cuid())
+  orderId   String
+  status    OrderStatus
+  note      String?
+  changedAt DateTime    @default(now())
+
+  order Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@index([orderId, changedAt(sort: Desc)])
+}
+
+model OrderConfirmation {
+  id                  String             @id @default(cuid())
+  orderId             String             @unique
+  dietaryPreference   DietaryPreference?
+  excludedAllergens   String[]           @default([])
+  paymentProcessed    Boolean            @default(false)
+  confirmedAt         DateTime           @default(now())
+
+  order Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@index([paymentProcessed])
+}
