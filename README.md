@@ -105,7 +105,7 @@ Instead of manually navigating every screen, users can describe what they want. 
 | Authentication | JWT, bcrypt |
 | Validation | Zod |
 | Testing | Vitest, Supertest, MCP Inspector |
-| Frontend Hosting | Cloudflare Pages |
+| Frontend Hosting | Vercel |
 | Backend Hosting | Render |
 
 *Adjust this table to match the technologies actually used.*
@@ -614,11 +614,7 @@ Report actual test results rather than estimated metrics.
 
 | Service | URL |
 |---|---|
-| Live Application | [Add hosted URL] |
-| Frontend | [Add frontend URL] |
-| Backend API | [Add backend URL] |
-| MCP Server | [Add MCP URL] |
-| GitHub Repository | [Add repository URL] |
+| Live Application | |
 
 ### Deployment Checklist
 
