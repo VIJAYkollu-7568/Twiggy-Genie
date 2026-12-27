@@ -629,7 +629,7 @@ Report actual test results rather than estimated metrics.
 
 B.Tech – Computer Science and Engineering
 
-GitHub: [Your GitHub Profile](https://github.com/VIJAYkollu-7568/)
+GitHub: [My GitHub Profile](https://github.com/VIJAYkollu-7568/)
 
 ---
 
